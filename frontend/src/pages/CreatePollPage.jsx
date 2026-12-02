@@ -83,7 +83,7 @@ export default function CreatePollPage() {
   const [resultsVisibility, setResultsVisibility] = useState('always')
   const [allowMultiple, setAllowMultiple] = useState(false)
   const [requireNames, setRequireNames] = useState(false)
-  const [allowComments, setAllowComments] = useState(false)
+  const [allowComments, setAllowComments] = useState(true)
   const [useCloseDate, setUseCloseDate] = useState(false)
   const [closesAtLocal, setClosesAtLocal] = useState('')
 
