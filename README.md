@@ -4,9 +4,24 @@
 
 A real-time polling web application built with **Go + Gin**, **MongoDB Atlas**, **Redis**, and **React (Vite)**. Supports multiple-choice, image, ranking (Borda count), and rating-scale polls with live WebSocket updates, vote editing permissions, scheduled closing, and live comments.
 
-- **Live App**: `<your-vercel-url>`
-- **API**: `<your-render-url>`
-- **Screenshots**: `_Add screenshots of /dashboard, /create, and /poll/:id here._`
+- **Live App**: [https://polling-system-six.vercel.app](https://polling-system-six.vercel.app/)
+- **API**: [https://polling-system-8v7l.onrender.com](https://polling-system-8v7l.onrender.com/)
+
+---
+
+## Screenshots
+
+### Multiple Choice (Results & Live Comments)
+![Multiple Choice Results](docs/screenshots/multiple-results.png)
+
+### Image Poll (Results)
+![Image Poll Results](docs/screenshots/image-results.png)
+
+### Rating Scale (Distribution Curve Results)
+![Rating Scale Results](docs/screenshots/rating-results.png)
+
+### Multiple Choice (Voting View)
+![Multiple Choice Voting](docs/screenshots/multiple-voting.png)
 
 ---
 
