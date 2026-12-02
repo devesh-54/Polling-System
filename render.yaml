@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: livepoll-backend
+    runtime: docker
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: GIN_MODE
+        value: release
+      - key: PORT
+        value: 8080
+      - key: MONGO_URI
+        sync: false
+      - key: MONGO_DB
+        value: livepoll
+      - key: REDIS_URL
+        sync: false
+      - key: REDIS_PREFIX
+        value: ""
+      - key: JWT_SECRET
+        sync: false
+      - key: FRONTEND_URL
+        sync: false
+      - key: TRUSTED_PROXIES
+        sync: false
+      - key: MAX_IMAGES_PER_USER
+        value: 50

@@ -1,0 +1,291 @@
+:root {
+  /* White + Orange Theme ("Warm Signal") */
+  --bg-page: #f7f9fb;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f2f4f6;
+  --bg-muted: #eceef0;
+
+  --text-primary: #191c1e;
+  --text-secondary: #4b5563;
+  --text-muted: #6b7280;
+
+  --accent: #f97316;
+  --accent-hover: #ea580c;
+  --accent-dark: #9d4300;
+  --accent-soft: #fff7ed;
+  --accent-border: #fed7aa;
+
+  --border: #e5e7eb;
+  --border-strong: #d1d5db;
+
+  --success: #006e2f;
+  --success-bg: #ecfdf3;
+  --error: #ba1a1a;
+  --error-bg: #ffdad6;
+
+  /* Podium Tokens (Ranking Leaderboard) */
+  --podium-1-badge: #f97316;
+  --podium-1-badge-text: #ffffff;
+  --podium-1-bar: #f97316;
+  --podium-1-bg: #fff3e8;
+  --podium-1-border: #fdba74;
+
+  --podium-2-badge: #fed7aa;
+  --podium-2-badge-text: #9a3412;
+  --podium-2-bar: #fb923c;
+  --podium-2-bg: #fff8f1;
+  --podium-2-border: #fed7aa;
+
+  --podium-3-badge: #ffedd5;
+  --podium-3-badge-text: #9a3412;
+  --podium-3-bar: #fdba74;
+  --podium-3-bg: #fffbf7;
+  --podium-3-border: #ffedd5;
+
+  --podium-other-badge: #f3f4f6;
+  --podium-other-badge-text: #6b7280;
+  --podium-other-bar: #e5e7eb;
+  --podium-other-bg: #fafafa;
+  --podium-other-border: #e5e7eb;
+
+  /* Spacing & Layout Scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 28px;
+  --card-pad: 28px;
+  --card-pad-mobile: 18px;
+  --page-pad-x: 16px;
+  --tap-min: 44px;
+
+  /* Type Scale */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 0.9375rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.5rem;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-full: 9999px;
+
+  --shadow-sm: 0 1px 2px rgba(25, 28, 30, 0.05);
+  --shadow-md: 0 8px 24px rgba(25, 28, 30, 0.06);
+
+  /* Motion Tokens */
+  --ease-fill: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fill-enter: 900ms;
+  --dur-fill-update: 500ms;
+  --stagger-row: 70ms;
+
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  overflow-x: hidden;
+  font-family: var(--font-sans);
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+textarea,
+select {
+  font-family: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--tap-min);
+  padding: 10px 18px;
+  border-radius: var(--radius-md);
+  font-size: var(--text-base);
+  font-weight: 600;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+
+.btn-sm {
+  min-height: var(--tap-min);
+  padding: 8px 14px;
+  font-size: var(--text-sm);
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background-color: var(--accent);
+  color: #ffffff;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background-color: var(--accent-hover);
+}
+
+.btn-secondary {
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background-color: var(--bg-subtle);
+}
+
+.input {
+  width: 100%;
+  min-height: var(--tap-min);
+  padding: 10px 14px;
+  font-size: var(--text-base);
+  color: var(--text-primary);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.15);
+}
+
+.field-label {
+  display: block;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 6px;
+}
+
+.inline-error {
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  background-color: var(--error-bg);
+  color: var(--error);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+/* Modal shared styles */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(25, 28, 30, 0.55);
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4);
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 440px;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  padding: var(--space-6);
+  position: relative;
+}
+
+@media (max-width: 640px) {
+  .modal-card {
+    padding: var(--card-pad-mobile);
+  }
+}
+
+.thin-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+.thin-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.thin-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.thin-scroll::-webkit-scrollbar-thumb {
+  background-color: var(--border-strong);
+  border-radius: var(--radius-full);
+}
+
+/* Standard 40px (44px mobile) icon action buttons */
+.icon-action-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.icon-action-btn:hover:not(:disabled) {
+  background-color: var(--bg-subtle);
+}
+
+.icon-action-btn:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.25);
+}
+
+.icon-action-btn.copied {
+  color: var(--success);
+  border-color: #a7f3d0;
+  background-color: var(--success-bg);
+}
+
+.icon-action-btn.danger {
+  color: #dc2626;
+}
+
+.icon-action-btn.danger:hover:not(:disabled),
+.icon-action-btn.danger:focus-visible {
+  background-color: #fee2e2;
+  border-color: #fca5a5;
+}
+
+@media (max-width: 639px) {
+  .icon-action-btn {
+    min-height: var(--tap-min);
+    height: var(--tap-min);
+  }
+}

@@ -1,0 +1,27 @@
+# Environment variables
+.env
+**/.env
+.env.*
+!.env.example
+
+# Go binaries and build artifacts
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+bin/
+dist/
+
+# Node / Frontend
+node_modules/
+build/
+.next/
+
+# IDE / OS
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
