@@ -362,9 +362,9 @@ func TestEditPermissionMatrixAndVisibilityAndClose(t *testing.T) {
 
 	// Edit permission matrix
 	cases := []struct {
-		perm        string
-		expectPut   int
-		expectDel   int
+		perm      string
+		expectPut int
+		expectDel int
 	}{
 		{"nobody", 403, 403},
 		{"own", 200, 403},
@@ -1129,5 +1129,118 @@ func TestCoverImageValidation(t *testing.T) {
 	})
 	if oCode != 403 {
 		t.Fatalf("expected 403 for someone else's cover_image_id, got %d", oCode)
+	}
+}
+
+func TestInputValidationRejectsAllInvalidPayloads(t *testing.T) {
+	te := newTestEnv(t)
+	ctx := context.Background()
+
+	// Create valid baseline polls for vote/comment validation checks
+	ratingPID := te.createPoll(t, map[string]any{
+		"type":     "rating",
+		"question": "Valid rating poll?",
+		"scale":    5,
+	})
+	rankPID := te.createPoll(t, map[string]any{
+		"type":     "ranking",
+		"question": "Valid ranking poll?",
+		"options":  []map[string]any{{"label": "Go"}, {"label": "Rust"}, {"label": "Python"}},
+		"settings": map[string]any{"allow_comments": true},
+	})
+
+	pollsBefore, _ := database.Polls().CountDocuments(ctx, bson.M{})
+	votesBefore, _ := database.Votes().CountDocuments(ctx, bson.M{})
+	commentsBefore, _ := database.Comments().CountDocuments(ctx, bson.M{})
+	imagesBefore, _ := database.Images().CountDocuments(ctx, bson.M{})
+
+	cases := []struct {
+		name   string
+		method string
+		url    string
+		body   any
+	}{
+		{"wrong poll type", "POST", te.srv.URL + "/api/polls", map[string]any{
+			"type": "invalid", "question": "Valid question?", "options": []map[string]any{{"label": "A"}, {"label": "B"}},
+		}},
+		{"too few options", "POST", te.srv.URL + "/api/polls", map[string]any{
+			"type": "multiple", "question": "Too few options?", "options": []map[string]any{{"label": "OnlyOne"}},
+		}},
+		{"too many options", "POST", te.srv.URL + "/api/polls", map[string]any{
+			"type": "multiple", "question": "Too many options?", "options": []map[string]any{
+				{"label": "1"}, {"label": "2"}, {"label": "3"}, {"label": "4"}, {"label": "5"},
+				{"label": "6"}, {"label": "7"}, {"label": "8"}, {"label": "9"}, {"label": "10"}, {"label": "11"},
+			},
+		}},
+		{"duplicate options", "POST", te.srv.URL + "/api/polls", map[string]any{
+			"type": "multiple", "question": "Duplicate options?", "options": []map[string]any{{"label": "Go"}, {"label": "Go"}},
+		}},
+		{"short question", "POST", te.srv.URL + "/api/polls", map[string]any{
+			"type": "multiple", "question": "Hi", "options": []map[string]any{{"label": "A"}, {"label": "B"}},
+		}},
+		{"long question", "POST", te.srv.URL + "/api/polls", map[string]any{
+			"type": "multiple", "question": strings.Repeat("x", 205), "options": []map[string]any{{"label": "A"}, {"label": "B"}},
+		}},
+		{"closes_at in past", "POST", te.srv.URL + "/api/polls", map[string]any{
+			"type": "multiple", "question": "Past close date?",
+			"options":  []map[string]any{{"label": "A"}, {"label": "B"}},
+			"settings": map[string]any{"closes_at": time.Now().Add(-1 * time.Hour).UTC().Format(time.RFC3339)},
+		}},
+		{"oversized json body", "POST", te.srv.URL + "/api/polls", map[string]any{
+			"type": "multiple", "question": "Oversized?", "description": strings.Repeat("a", 70*1024),
+			"options": []map[string]any{{"label": "A"}, {"label": "B"}},
+		}},
+		{"bad poll id", "GET", te.srv.URL + "/api/polls/not-an-object-id", nil},
+		{"rating score 0", "POST", te.srv.URL + "/api/polls/" + ratingPID + "/vote", map[string]any{
+			"voter_id": "v-bad-1", "selection": []int{0},
+		}},
+		{"rating score 6 on 1-5", "POST", te.srv.URL + "/api/polls/" + ratingPID + "/vote", map[string]any{
+			"voter_id": "v-bad-2", "selection": []int{6},
+		}},
+		{"ranking not full permutation", "POST", te.srv.URL + "/api/polls/" + rankPID + "/vote", map[string]any{
+			"voter_id": "v-bad-3", "selection": []int{0, 0, 1},
+		}},
+		{"ranking incomplete", "POST", te.srv.URL + "/api/polls/" + rankPID + "/vote", map[string]any{
+			"voter_id": "v-bad-4", "selection": []int{0, 1},
+		}},
+		{"empty comment", "POST", te.srv.URL + "/api/polls/" + rankPID + "/comments", map[string]any{
+			"name": "Guest", "text": "   ",
+		}},
+		{"too long comment", "POST", te.srv.URL + "/api/polls/" + rankPID + "/comments", map[string]any{
+			"name": "Guest", "text": strings.Repeat("c", 305),
+		}},
+		{"bad comment id on restore", "POST", te.srv.URL + "/api/polls/" + rankPID + "/comments/bad-id/restore", nil},
+	}
+
+	for _, tc := range cases {
+		code, body := doJSON(t, tc.method, tc.url, te.token, "198.51.120.1", tc.body)
+		if code < 400 || code >= 500 {
+			t.Fatalf("%s: expected 4xx, got %d %s", tc.name, code, body)
+		}
+	}
+
+	// Wrong content type for image upload
+	var buf bytes.Buffer
+	mw := multipart.NewWriter(&buf)
+	fw, _ := mw.CreateFormFile("file", "bad.txt")
+	_, _ = fw.Write([]byte("not an image at all"))
+	mw.Close()
+	imgReq, _ := http.NewRequest("POST", te.srv.URL+"/api/images", &buf)
+	imgReq.Header.Set("Content-Type", mw.FormDataContentType())
+	imgReq.Header.Set("Authorization", "Bearer "+te.token)
+	imgResp, err := http.DefaultClient.Do(imgReq)
+	if err != nil || imgResp.StatusCode < 400 || imgResp.StatusCode >= 500 {
+		t.Fatalf("wrong image type: expected 4xx, got err=%v resp=%v", err, imgResp)
+	}
+	imgResp.Body.Close()
+
+	// Confirm nothing invalid was stored in MongoDB
+	pollsAfter, _ := database.Polls().CountDocuments(ctx, bson.M{})
+	votesAfter, _ := database.Votes().CountDocuments(ctx, bson.M{})
+	commentsAfter, _ := database.Comments().CountDocuments(ctx, bson.M{})
+	imagesAfter, _ := database.Images().CountDocuments(ctx, bson.M{})
+	if pollsAfter != pollsBefore || votesAfter != votesBefore || commentsAfter != commentsBefore || imagesAfter != imagesBefore {
+		t.Fatalf("expected no records stored for invalid inputs: polls %d->%d votes %d->%d comments %d->%d images %d->%d",
+			pollsBefore, pollsAfter, votesBefore, votesAfter, commentsBefore, commentsAfter, imagesBefore, imagesAfter)
 	}
 }

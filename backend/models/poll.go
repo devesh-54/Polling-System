@@ -50,18 +50,18 @@ type PollSettings struct {
 }
 
 type Poll struct {
-	ID          bson.ObjectID `bson:"_id" json:"id"`
-	OwnerID     bson.ObjectID `bson:"owner_id" json:"owner_id"`
-	Type        PollType      `bson:"type" json:"type"`
+	ID           bson.ObjectID `bson:"_id" json:"id"`
+	OwnerID      bson.ObjectID `bson:"owner_id" json:"owner_id"`
+	Type         PollType      `bson:"type" json:"type"`
 	Question     string        `bson:"question" json:"question"`
 	Description  string        `bson:"description,omitempty" json:"description,omitempty"`
 	CoverImageID string        `bson:"cover_image_id,omitempty" json:"cover_image_id,omitempty"`
 	Options      []PollOption  `bson:"options,omitempty" json:"options,omitempty"`
-	Scale       int           `bson:"scale,omitempty" json:"scale,omitempty"`
-	LowLabel    string        `bson:"low_label,omitempty" json:"low_label,omitempty"`
-	HighLabel   string        `bson:"high_label,omitempty" json:"high_label,omitempty"`
-	Settings    PollSettings  `bson:"settings" json:"settings"`
-	CreatedAt   time.Time     `bson:"created_at" json:"created_at"`
+	Scale        int           `bson:"scale,omitempty" json:"scale,omitempty"`
+	LowLabel     string        `bson:"low_label,omitempty" json:"low_label,omitempty"`
+	HighLabel    string        `bson:"high_label,omitempty" json:"high_label,omitempty"`
+	Settings     PollSettings  `bson:"settings" json:"settings"`
+	CreatedAt    time.Time     `bson:"created_at" json:"created_at"`
 }
 
 // IsClosed reports whether the poll is closed either explicitly or past its scheduled close time.

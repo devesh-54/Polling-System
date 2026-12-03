@@ -88,9 +88,13 @@ func getPollMutex(pollID string) *sync.Mutex {
 	return mu.(*sync.Mutex)
 }
 
-func ChoicesKey(pollID string) string     { return database.RedisKey(fmt.Sprintf("poll:%s:choices", pollID)) }
-func VotesKey(pollID string) string       { return database.RedisKey(fmt.Sprintf("poll:%s:votes", pollID)) }
-func rebuildLockKey(pollID string) string { return database.RedisKey(fmt.Sprintf("poll:%s:rebuild_lock", pollID)) }
+func ChoicesKey(pollID string) string {
+	return database.RedisKey(fmt.Sprintf("poll:%s:choices", pollID))
+}
+func VotesKey(pollID string) string { return database.RedisKey(fmt.Sprintf("poll:%s:votes", pollID)) }
+func rebuildLockKey(pollID string) string {
+	return database.RedisKey(fmt.Sprintf("poll:%s:rebuild_lock", pollID))
+}
 func UpdateChannel(pollID string) string {
 	return database.RedisKey(fmt.Sprintf("poll-updates:%s", pollID))
 }

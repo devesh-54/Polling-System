@@ -42,10 +42,10 @@ type createPollReq struct {
 	Description  string            `json:"description"`
 	CoverImageID string            `json:"cover_image_id,omitempty"`
 	Options      []createOptionReq `json:"options"`
-	Scale       int               `json:"scale"`
-	LowLabel    string            `json:"low_label"`
-	HighLabel   string            `json:"high_label"`
-	Settings    createSettingsReq `json:"settings"`
+	Scale        int               `json:"scale"`
+	LowLabel     string            `json:"low_label"`
+	HighLabel    string            `json:"high_label"`
+	Settings     createSettingsReq `json:"settings"`
 }
 
 type votePayloadReq struct {
@@ -162,6 +162,10 @@ func CreatePoll(c *gin.Context) {
 			return
 		}
 		utc := t.UTC()
+		if !utc.After(time.Now().UTC()) {
+			c.JSON(400, gin.H{"error": "closes_at must be in the future"})
+			return
+		}
 		closesAt = &utc
 	}
 
